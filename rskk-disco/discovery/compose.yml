@@ -1,0 +1,9 @@
+name: rskk-discovery
+
+services:
+  consul:
+    image: hashicorp/consul:1.21
+    container_name: rskk-consul
+    network_mode: host
+    command: ["agent", "-dev", "-client", "127.0.0.1", "-bind", "127.0.0.1", "-log-level", "warn"]
+    restart: unless-stopped

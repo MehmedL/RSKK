@@ -1,0 +1,8 @@
+go 1.25.4
+
+use (
+	./category-service
+	./discovery
+	./gateway
+	./product-service
+)

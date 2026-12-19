@@ -1,0 +1,64 @@
+
+@gw = http://localhost:9080
+@key = palachinki
+
+### Състояние на gateway-а (не изисква ключ)
+GET {{gw}}/healthz
+
+### Без API ключ -> 401
+GET {{gw}}/api/products
+
+### Списък с продукти
+GET {{gw}}/api/products
+X-API-Key: {{key}}
+
+### Филтриране на категориите
+GET {{gw}}/api/categories?name=Books
+X-API-Key: {{key}}
+
+### Със request id
+GET {{gw}}/api/products?category_id=1
+X-API-Key: {{key}}
+X-Request-ID: my-trace-001
+
+### Създаване на продукт със съществуваща категория -> 201
+POST {{gw}}/api/products
+Content-Type: application/json
+X-API-Key: {{key}}
+
+{ "name": "Headphones", "price": 79.9, "category_id": 1 }
+
+### Създаване на продукт с непозната категория -> 422
+POST {{gw}}/api/products
+Content-Type: application/json
+X-API-Key: {{key}}
+
+{ "name": "Ghost", "price": 1, "category_id": 999 }
+
+### Композиция: продукт + категория в един отговор
+GET {{gw}}/api/products/1
+X-API-Key: {{key}}
+
+### Непознат маршрут -> 404
+GET {{gw}}/api/orders
+X-API-Key: {{key}}
+
+### Услугите не са достъпни без /api -> 404
+GET {{gw}}/products
+X-API-Key: {{key}}
+
+### Откриване на услуги чрез Consul
+@consul = http://localhost:8500
+
+### Всички регистрирани услуги
+GET {{consul}}/v1/catalog/services
+
+### Здравите инстанции на product-service
+GET {{consul}}/v1/health/service/product-service?passing=true
+
+### Здравите инстанции на category-service
+GET {{consul}}/v1/health/service/category-service?passing=true
+
+### Round-robin: изпратете няколко пъти и наблюдаванте хедъра X-Instance-ID
+GET {{gw}}/api/products
+X-API-Key: {{key}}

@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "rskk-disco",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gw", "value": "http://localhost:9080" },
+    { "key": "key", "value": "palachinki" },
+    { "key": "consul", "value": "http://localhost:8500" }
+  ],
+  "item": [
+    {
+      "name": "Gateway",
+      "item": [
+        {
+          "name": "Състояние на gateway-а (не се изисква ключ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gw}}/healthz"
+          }
+        },
+        {
+          "name": "Без API ключ -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gw}}/api/products"
+          }
+        },
+        {
+          "name": "Списък с продукти",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{key}}" }],
+            "url": "{{gw}}/api/products"
+          }
+        },
+        {
+          "name": "Филтриране на категориите",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{key}}" }],
+            "url": "{{gw}}/api/categories?name=Books"
+          }
+        },
+        {
+          "name": "Със request id",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{key}}" },
+              { "key": "X-Request-ID", "value": "my-trace-001" }
+            ],
+            "url": "{{gw}}/api/products?category_id=1"
+          }
+        },
+        {
+          "name": "Създаване на продукт със съществуваща категория -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Headphones\", \"price\": 79.9, \"category_id\": 1 }",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{gw}}/api/products"
+          }
+        },
+        {
+          "name": "Създаване на продукт с непозната категория -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Ghost\", \"price\": 1, \"category_id\": 999 }",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{gw}}/api/products"
+          }
+        },
+        {
+          "name": "Композиция: продукт + категория в един отговор",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{key}}" }],
+            "url": "{{gw}}/api/products/1"
+          }
+        },
+        {
+          "name": "Непознат маршрут -> 404",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{key}}" }],
+            "url": "{{gw}}/api/orders"
+          }
+        },
+        {
+          "name": "Услугите не са достъпни без /api -> 404",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{key}}" }],
+            "url": "{{gw}}/products"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Откриване на услуги чрез Consul",
+      "item": [
+        {
+          "name": "Списък на всички регистрирани услуги",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{consul}}/v1/catalog/services"
+          }
+        },
+        {
+          "name": "Здравите инстанции на product-service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{consul}}/v1/health/service/product-service?passing=true"
+          }
+        },
+        {
+          "name": "Здравите инстанции на category-service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{consul}}/v1/health/service/category-service?passing=true"
+          }
+        },
+        {
+          "name": "Round-robin: изпратете няколко пъти и наблюдавайте хедъра X-Instance-ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{key}}" }],
+            "url": "{{gw}}/api/products"
+          }
+        }
+      ]
+    }
+  ]
+}
