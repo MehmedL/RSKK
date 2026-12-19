@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+
+package jobpb;
+
+option go_package = "./jobpb";
+
+message Job {
+    string id = 1;
+    string title = 2;
+    string company = 3;
+    string location = 4;
+}
+
+message CreateJobRequest {
+    Job job = 1;
+}
+
+message GetJobRequest {
+    string id = 1;
+}
+
+message JobListResponse {
+    repeated Job jobs = 1;
+}
+
+service JobService {
+    rpc CreateJob (CreateJobRequest) returns (Job);
+    rpc GetJob (GetJobRequest) returns (Job);
+    rpc ListJobs (google.protobuf.Empty) returns (JobListResponse);
+}
